@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"sync"
+	"time"
 
 	"github.com/frozenpine/ctp4go/state"
 	"github.com/frozenpine/ctp4go/thost"
@@ -294,7 +295,21 @@ func (td *TraderApi) OnRspAuthenticate(
 		if pRspInfo.ErrorID == 0 {
 			td.migrateState(AuthSuccess)
 		} else {
-			td.migrateState(AuthFailed)
+			switch pRspInfo.ErrorID {
+			case 7:
+				// CTP未初始化, 延迟后再次验证授权
+				go func() {
+					<-time.After(time.Second * 15)
+					if err := td.Authenticate(); err != nil {
+						slog.Error(
+							"do re-authenticate failed",
+							slog.Any("error", err),
+						)
+					}
+				}()
+			default:
+				td.migrateState(AuthFailed)
+			}
 		}
 	}()
 
