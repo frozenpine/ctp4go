@@ -296,8 +296,9 @@ func (td *TraderApi) OnRspAuthenticate(
 			td.migrateState(AuthSuccess)
 		} else {
 			switch pRspInfo.ErrorID {
-			case 7:
-				// CTP未初始化, 延迟后再次验证授权
+			case 7, 8:
+				// 7: CTP未初始化
+				// 8: 前置不活跃
 				go func() {
 					<-time.After(time.Second * 15)
 					if err := td.Authenticate(); err != nil {
