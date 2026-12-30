@@ -272,7 +272,7 @@ func (td *TraderApi) OnFrontConnected() {
 	defer td.migrateState(Connected)
 
 	td.requests.Api.GetFrontInfo(&td.front)
-	td.Info("thost trader front", slog.Any("front", td.front))
+	td.Info("thost trader front connected", slog.Any("front", td.front))
 	// 设置查询流控
 	td.requests.SetQryLimit(int(td.front.QryFreq))
 
@@ -282,7 +282,11 @@ func (td *TraderApi) OnFrontConnected() {
 func (td *TraderApi) OnFrontDisconnected(nReason int) {
 	defer td.migrateState(Disconnected)
 
-	td.Info("thost trader front", slog.Any("front", td.front))
+	td.Warn(
+		"thost trader front disconnected",
+		slog.Any("front", td.front),
+		slog.Int("reason", nReason),
+	)
 	td.ThostFutureBase.OnFrontDisconnected(nReason)
 }
 
